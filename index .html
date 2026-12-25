@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendrier WorldTour 2027</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone.png">
+<meta name="apple-mobile-web-app-title" content="WorldTour">
+<meta name="claude:search" content="Calendrier interactif des 36 courses de l’UCI WorldTour 2027 (cyclisme sur route, hommes). On navigue mois par mois, on filtre les grands tours, monuments, classiques et courses par étapes, et on voit la prochaine course.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#34425c;--card:#44536f;--ink:#fff;--mute:#cdd6e8;--line:#596886;--g:#ffd43b;--m:#ffa94d;--gi:#ffa8d0;--vu:#ff6b6b;--c:#74c0fc;--e:#8ce99a;--w:#b197fc;--on:#14213d;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:14px 10px}
+h1,h2{font-family:'Barlow Condensed',sans-serif;margin:0}h1{font-size:2.4rem;line-height:1}
+header{background:#14213d;color:#fff;border-radius:20px;padding:20px 18px;overflow:hidden}
+header::after{content:"";display:block;height:8px;margin:16px -18px -20px;background:linear-gradient(90deg,#1c7ed6 20%,#e03131 0 40%,#111 0 60%,#ffd43b 0 80%,#2b9348 0)}
+#next{margin-top:8px;color:#dbe4ff}#next strong{color:#ffd43b}
+.f{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);cursor:pointer}
+button:focus-visible{outline:3px solid #1c7ed6}button:disabled{opacity:.3}
+.f button{border-radius:99px;padding:6px 12px}.f button[aria-pressed=false]{opacity:.4;text-decoration:line-through}
+i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--k)}
+.cal{background:var(--card);border-radius:20px;padding:12px 6px;box-shadow:0 8px 24px #14213d14}
+nav{display:flex;justify-content:space-between;align-items:center;padding:0 6px}nav button{width:42px;height:42px;border-radius:50%;font-size:1.5rem}
+h2{font-size:1.7rem;text-transform:capitalize}
+#months{display:flex;gap:2px;overflow-x:auto;margin:10px 0}#months button{border:0;border-radius:99px;padding:4px 10px;background:none;color:var(--mute);text-transform:capitalize}
+#months button[aria-current=true]{background:var(--ink);color:var(--card)}
+.w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-flow:row dense;row-gap:3px;padding:4px 0 8px;border-top:1px solid var(--line)}
+.h{text-align:center;font-size:.8rem;color:var(--mute)}
+.d{grid-row:1;justify-self:center;width:30px;height:30px;border:0;border-radius:50%;background:none;padding:0}
+.d.today{box-shadow:inset 0 0 0 2px #e03131}.d.sel{background:var(--ink);color:var(--card)}
+.b{border:0;background:var(--k);color:var(--on);border-radius:7px;margin:0 1px;padding:3px 4px 7px;font:600 .68rem/1.1 'Barlow Condensed',sans-serif;text-align:left;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ul{list-style:none;padding:0;margin:14px 0}
+li{background:var(--card);border-radius:14px;padding:8px;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+li time{flex:0 0 74px;align-self:stretch;display:grid;place-content:center;text-align:center;background:var(--k);color:var(--on);border-radius:10px;padding:6px;font:700 1.05rem/1.15 'Barlow Condensed',sans-serif}
+li small{display:block;color:var(--mute)}
+footer{font-size:.85rem;color:var(--mute)}
+</style></head><body><main>
+<header><h1>WorldTour 2027</h1><div id="next"></div></header>
+<div class="f" id="filters"></div>
+<div class="cal"><nav><button id="prev" aria-label="Mois précédent">‹</button><h2 id="title"></h2><button id="nxt" aria-label="Mois suivant">›</button></nav>
+<div id="months"></div><div id="grid"></div></div>
+<ul id="list" aria-live="polite"></ul>
+<footer>Courses hommes. Sources : Domestique (WorldTour), UCI (Mondiaux), UEC (Europe). Les dates peuvent encore changer.</footer>
+</main>
+<script>
+const R=`01-19 01-24 e Santos Tour Down Under|Australie
+01-31 01-31 c Cadel Evans Great Ocean Road Race|Australie
+02-15 02-21 e UAE Tour|Émirats arabes unis
+02-27 02-27 c Omloop Nieuwsblad|Belgique
+03-06 03-06 c Strade Bianche|Italie
+03-07 03-14 e Paris-Nice|France
+03-08 03-14 e Tirreno-Adriatico|Italie
+03-20 03-20 m Milan-San Remo|Italie
+03-22 03-28 e Tour de Catalogne|Espagne
+03-24 03-24 c Ronde van Brugge (Bruges)|Belgique
+03-26 03-26 c E3 Saxo Classic|Belgique
+03-28 03-28 c In Flanders Fields (Middelkerke-Wevelgem)|Belgique
+03-31 03-31 c À travers la Flandre|Belgique
+04-04 04-04 m Tour des Flandres|Belgique
+04-05 04-10 e Tour du Pays basque|Espagne
+04-11 04-11 m Paris-Roubaix|France
+04-18 04-18 c Amstel Gold Race|Pays-Bas
+04-21 04-21 c Flèche wallonne|Belgique
+04-25 04-25 m Liège-Bastogne-Liège|Belgique
+04-27 05-02 e Tour de Romandie|Suisse
+05-02 05-02 c Eschborn-Francfort|Allemagne
+05-08 05-30 g Tour d’Italie|Italie
+06-06 06-13 e Tour Auvergne-Rhône-Alpes|France
+06-13 06-13 c Copenhagen Sprint|Danemark
+06-16 06-20 e Tour de Suisse|Suisse
+07-02 07-25 g Tour de France|France
+07-31 07-31 c Classique de Saint-Sébastien|Espagne
+08-02 08-08 e Tour de Pologne|Pologne
+08-15 08-15 c ADAC Cyclassics (Hambourg)|Allemagne
+08-18 08-22 e Renewi Tour|Belgique
+08-22 08-22 c Bretagne Classic|France
+09-04 09-26 g Tour d’Espagne|Espagne
+09-10 09-10 c Grand Prix de Québec|Canada
+09-12 09-12 c Grand Prix de Montréal|Canada
+08-29 08-29 w Mondiaux : course en ligne hommes|Sallanches, France
+09-01 09-01 w Mondiaux : contre-la-montre hommes|Annecy, France
+09-28 10-03 w Europe : contre-la-montre (jour à confirmer)|Silkeborg, Danemark
+09-28 10-03 w Europe : course en ligne (jour à confirmer)|Herning, Danemark
+10-09 10-09 m Tour de Lombardie|Italie
+10-12 10-17 e Tour du Guangxi|Chine`.split('\n').map(l=>{const [a,b,t]=l.split(' ',3),[n,p]=l.slice(14).split('|');return{a:'2027-'+a,b:'2027-'+b,t,n,p}});
+const T={g:'Grands tours',m:'Monuments',c:'Classiques',e:'Par étapes',w:'Championnats'},on=new Set(Object.keys(T));
+const col=r=>r.n.startsWith('Mondiaux')?'linear-gradient(90deg,#1c7ed6 20%,#e03131 0 40%,#111 0 60%,#ffd43b 0 80%,#2b9348 0) bottom/100% 6px no-repeat,#fff':`var(--${{'Tour d’Italie':'gi','Tour d’Espagne':'vu'}[r.n]||r.t})`;
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
+const now=new Date(),today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+let month=today.startsWith('2027')?now.getMonth():0,sel=null;
+const fmt=(s,o)=>new Date(s+'T12:00').toLocaleDateString('fr-FR',o);
+const range=r=>r.a===r.b?fmt(r.a,{day:'numeric',month:'short'}):(r.a.slice(5,7)===r.b.slice(5,7)?+r.a.slice(8):fmt(r.a,{day:'numeric',month:'short'}))+' – '+fmt(r.b,{day:'numeric',month:'short'});
+function draw(){
+ const races=R.filter(r=>on.has(r.t)),ym='2027-'+pad(month+1),len=new Date(2027,month+1,0).getDate();
+ $('title').textContent=fmt(ym+'-01',{month:'long',year:'numeric'});
+ $('prev').disabled=month===0;$('nxt').disabled=month===11;
+ const g=$('grid');g.innerHTML='<div class="w">'+['lun','mar','mer','jeu','ven','sam','dim'].map(d=>`<div class="h">${d}</div>`).join('')+'</div>';
+ const off=(new Date(2027,month,1).getDay()+6)%7;
+ const btn=(cls,text,label,k,col)=>{const el=document.createElement('button');el.className=cls;el.textContent=text;el.setAttribute('aria-label',label);el.style.gridColumn=col;el.onclick=()=>{sel=sel===k?null:k;draw()};return el};
+ for(let first=1-off;first<=len;first+=7){const w=document.createElement('div');w.className='w';
+  const from=Math.max(first,1),to=Math.min(first+6,len),key=d=>ym+'-'+pad(d);
+  for(let d=from;d<=to;d++){const k=key(d);w.append(btn('d'+(k===sel?' sel':'')+(k===today?' today':''),d,fmt(k,{day:'numeric',month:'long'}),k,d-first+1))}
+  for(const r of races.filter(r=>r.a<=key(to)&&r.b>=key(from))){
+   const a=r.a<key(from)?from:+r.a.slice(8),b=r.b>key(to)?to:+r.b.slice(8);
+   const el=btn('b',r.n,r.n+', '+range(r),key(a),(a-first+1)+' / span '+(b-a+1));el.style.setProperty('--k',col(r));w.append(el)}
+  g.append(w)}
+ [...$('months').children].forEach((b,i)=>b.setAttribute('aria-current',i===month));
+ const shown=races.filter(r=>sel?r.a<=sel&&sel<=r.b:r.a<=ym+'-31'&&r.b>=ym+'-01');
+ $('list').innerHTML=shown.map(r=>`<li style="--k:${col(r)}"><time>${range(r)}</time><div><strong>${r.n}</strong><small>${r.p}, ${T[r.t].toLowerCase()}</small></div></li>`).join('')||'<li style="--k:var(--line)">Aucune course avec ces filtres.</li>';
+}
+for(const [k,v] of Object.entries(T)){const b=document.createElement('button');b.innerHTML=`<i style="--k:${k==='g'?'conic-gradient(var(--gi) 33%,var(--g) 0 66%,var(--vu) 0)':`var(--${k})`}"></i>${v}`;b.setAttribute('aria-pressed',true);b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);b.setAttribute('aria-pressed',on.has(k));draw()};$('filters').append(b)}
+for(let m=0;m<12;m++){const b=document.createElement('button');b.textContent=fmt(`2027-${pad(m+1)}-01`,{month:'short'});b.onclick=()=>{month=m;sel=null;draw()};$('months').append(b)}
+$('prev').onclick=()=>{month--;sel=null;draw()};$('nxt').onclick=()=>{month++;sel=null;draw()};
+const n=R.find(r=>r.b>=today);
+if(n){const j=Math.round((new Date(n.a)-new Date(today))/864e5);$('next').innerHTML=`${j>0?`Prochaine course dans ${j} jour${j>1?'s':''}`:'En cours'} : <strong>${n.n}</strong>, ${range(n)}`}else $('next').textContent='La saison 2027 est terminée.';
+draw();
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body></html>
